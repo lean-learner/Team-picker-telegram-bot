@@ -1,0 +1,19 @@
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./matches.json:/app/matches.json:ro
+      - ./data:/app/data
+      - ${PAGES_REPO_PATH:-./pages}:/pages
+      - ${PAGES_DEPLOY_KEY_HOST_PATH:-./deploy_key}:/run/secrets/pages_deploy_key:ro
+    environment:
+      MATCHES_JSON_PATH: /app/matches.json
+      DATABASE_PATH: /app/data/predictions.db
+      PAGES_REPO_PATH: /pages
+      PAGES_TARGET_BRANCH: ${PAGES_TARGET_BRANCH:-main}
+      PAGES_OUTPUT_FILENAME: ${PAGES_OUTPUT_FILENAME:-predictions.json}
+      PAGES_DEPLOY_KEY_PATH: ${PAGES_DEPLOY_KEY_PATH:-}
