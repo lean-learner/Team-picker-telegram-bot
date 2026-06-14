@@ -14,7 +14,7 @@ class Settings:
     pages_output_filename: str = "predictions.json"
     pages_deploy_key_path: str = ""
     report_chat_id: str = ""
-    report_allowed_username: str = "leanlearner"
+    report_allowed_usernames: str = "leanlearner"
     report_csv_path: str = "/app/data/latest_predictions.csv"
     report_time: time = time(hour=8)
     report_timezone: str = "America/Chicago"
@@ -31,7 +31,7 @@ def load_settings() -> Settings:
         pages_output_filename=os.getenv("PAGES_OUTPUT_FILENAME", "predictions.json"),
         pages_deploy_key_path=os.getenv("PAGES_DEPLOY_KEY_PATH", ""),
         report_chat_id=os.getenv("REPORT_CHAT_ID", ""),
-        report_allowed_username=os.getenv("REPORT_ALLOWED_USERNAME", "leanlearner"),
+        report_allowed_usernames=os.getenv("REPORT_ALLOWED_USERNAMES", "leanlearner"),
         report_csv_path=os.getenv("REPORT_CSV_PATH", "/app/data/latest_predictions.csv"),
         report_time=_parse_report_time(os.getenv("REPORT_TIME", "08:00")),
         report_timezone=os.getenv("REPORT_TIMEZONE", "America/Chicago"),

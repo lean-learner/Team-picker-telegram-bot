@@ -94,7 +94,7 @@ async def report_chat_id(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 async def get_csv(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     settings: Settings = context.bot_data["settings"]
     username = update.effective_user.username if update.effective_user else None
-    if not username_is_allowed(username, settings.report_allowed_username):
+    if not username_is_allowed(username, settings.report_allowed_usernames):
         LOGGER.warning("Rejected /get_csv request from username=%s", username or "")
         if update.message:
             await update.message.reply_text("Sorry, that report is restricted.")

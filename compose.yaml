@@ -19,6 +19,7 @@ services:
       PAGES_OUTPUT_FILENAME: ${PAGES_OUTPUT_FILENAME:-predictions.json}
       PAGES_DEPLOY_KEY_PATH: ${PAGES_DEPLOY_KEY_PATH:-}
       REPORT_CHAT_ID: ${REPORT_CHAT_ID:-}
+      REPORT_ALLOWED_USERNAMES: ${REPORT_ALLOWED_USERNAMES:-leanlearner}
       REPORT_CSV_PATH: /app/data/latest_predictions.csv
       REPORT_TIME: ${REPORT_TIME:-08:00}
       REPORT_TIMEZONE: ${REPORT_TIMEZONE:-America/Chicago}

@@ -43,10 +43,16 @@ def write_latest_predictions_csv(database: PredictionsDatabase, output_path: str
     return path
 
 
-def username_is_allowed(username: str | None, allowed_username: str) -> bool:
+def username_is_allowed(username: str | None, allowed_usernames: str) -> bool:
     if not username:
         return False
-    return username.lstrip("@").casefold() == allowed_username.lstrip("@").casefold()
+    normalized = username.lstrip("@").casefold()
+    allowed = {
+        item.strip().lstrip("@").casefold()
+        for item in allowed_usernames.split(",")
+        if item.strip()
+    }
+    return normalized in allowed
 
 
 async def send_predictions_csv(

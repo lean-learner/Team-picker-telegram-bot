@@ -45,6 +45,8 @@ class ReportTests(unittest.TestCase):
     def test_username_is_allowed_accepts_only_configured_user(self):
         self.assertTrue(username_is_allowed("leanlearner", "leanlearner"))
         self.assertTrue(username_is_allowed("@LeanLearner", "leanlearner"))
+        self.assertTrue(username_is_allowed("abrahamnegash_vvd", "leanlearner,abrahamnegash_vvd"))
+        self.assertTrue(username_is_allowed("@AbrahamNegash_VVD", "leanlearner, abrahamnegash_vvd"))
         self.assertFalse(username_is_allowed("someoneelse", "leanlearner"))
         self.assertFalse(username_is_allowed(None, "leanlearner"))
 
