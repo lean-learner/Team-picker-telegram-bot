@@ -2,7 +2,17 @@ from datetime import UTC, datetime
 import unittest
 
 
-from app.matches import available_matches_for_day, is_locked, parse_match, selected_central_date
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from app.matches import (
+    available_matches_for_day,
+    is_locked,
+    load_matches,
+    parse_match,
+    selected_central_date,
+)
 
 
 class MatchTests(unittest.TestCase):
@@ -74,6 +84,32 @@ class MatchTests(unittest.TestCase):
     def test_naive_now_is_rejected(self):
         with self.assertRaises(ValueError):
             selected_central_date("today", datetime(2026, 6, 13, 0, 0))
+
+    def test_load_matches_accepts_tournament_object_shape(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "matches.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "matches": [
+                            {
+                                "id": "m1",
+                                "n": 1,
+                                "stage": "Group",
+                                "date": "2026-06-13T00:00:00Z",
+                                "status": "scheduled",
+                                "home": {"code": "USA"},
+                                "away": {"code": "PAR"},
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            matches = load_matches(path)
+
+        self.assertEqual(matches[0]["id"], "m1")
 
 
 if __name__ == "__main__":

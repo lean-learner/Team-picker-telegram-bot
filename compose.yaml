@@ -6,14 +6,19 @@ services:
       - path: .env
         required: false
     volumes:
-      - ./matches.json:/app/matches.json:ro
+      - ./wcdata:/app/wcdata:ro
       - ./data:/app/data
       - ${PAGES_REPO_PATH:-./pages}:/pages
-      - ${PAGES_DEPLOY_KEY_HOST_PATH:-./deploy_key}:/run/secrets/pages_deploy_key:ro
+      - ${PAGES_DEPLOY_KEY_HOST_PATH:-./deploy_key}:/run/secrets/wc_deploy_key:ro
     environment:
-      MATCHES_JSON_PATH: /app/matches.json
+      MATCHES_JSON_PATH: /app/wcdata/matches.json
+      TEAMS_JSON_PATH: /app/wcdata/teams.json
       DATABASE_PATH: /app/data/predictions.db
       PAGES_REPO_PATH: /pages
       PAGES_TARGET_BRANCH: ${PAGES_TARGET_BRANCH:-main}
       PAGES_OUTPUT_FILENAME: ${PAGES_OUTPUT_FILENAME:-predictions.json}
       PAGES_DEPLOY_KEY_PATH: ${PAGES_DEPLOY_KEY_PATH:-}
+      REPORT_CHAT_ID: ${REPORT_CHAT_ID:-}
+      REPORT_CSV_PATH: /app/data/latest_predictions.csv
+      REPORT_TIME: ${REPORT_TIME:-08:00}
+      REPORT_TIMEZONE: ${REPORT_TIMEZONE:-America/Chicago}

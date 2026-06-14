@@ -7,7 +7,7 @@ from pathlib import Path
 import sqlite3
 from typing import Any
 
-from app.matches import Match
+from app.matches import Match, is_locked, load_matches, parse_match
 
 
 PREDICTION_COLUMNS = [
@@ -35,8 +35,9 @@ class TelegramIdentity:
 
 
 class PredictionsDatabase:
-    def __init__(self, db_path: str | Path) -> None:
+    def __init__(self, db_path: str | Path, matches_path: str | Path | None = None) -> None:
         self.db_path = Path(db_path)
+        self.matches_path = Path(matches_path) if matches_path else None
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.initialize()
 
@@ -152,3 +153,69 @@ class PredictionsDatabase:
             ).fetchall()
 
         return [dict(row) for row in rows]
+
+    def all_predictions(self) -> list[dict[str, Any]]:
+        with closing(self.connect()) as connection:
+            rows = connection.execute(
+                """
+                SELECT
+                    prediction_key,
+                    telegram_user_id,
+                    username,
+                    display_name,
+                    match_id,
+                    match_number,
+                    stage,
+                    "group",
+                    home_team,
+                    away_team,
+                    prediction,
+                    created_at,
+                    updated_at
+                FROM predictions
+                ORDER BY updated_at DESC, match_number, display_name
+                """
+            ).fetchall()
+
+        return [dict(row) for row in rows]
+
+    def get_open_predictions(self, telegram_user_id: int) -> list[dict[str, Any]]:
+        if self.matches_path is None:
+            return []
+
+        matches_by_id = {
+            str(raw_match.get("id")): parse_match(raw_match)
+            for raw_match in load_matches(self.matches_path)
+            if isinstance(raw_match, dict)
+        }
+
+        with closing(self.connect()) as connection:
+            rows = connection.execute(
+                """
+                SELECT
+                    prediction_key,
+                    telegram_user_id,
+                    username,
+                    display_name,
+                    match_id,
+                    match_number,
+                    stage,
+                    "group",
+                    home_team,
+                    away_team,
+                    prediction,
+                    created_at,
+                    updated_at
+                FROM predictions
+                WHERE telegram_user_id = ?
+                ORDER BY match_number, match_id
+                """,
+                (telegram_user_id,),
+            ).fetchall()
+
+        open_rows: list[dict[str, Any]] = []
+        for row in rows:
+            match = matches_by_id.get(str(row["match_id"]))
+            if match and not is_locked(match):
+                open_rows.append(dict(row))
+        return open_rows

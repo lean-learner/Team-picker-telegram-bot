@@ -39,6 +39,10 @@ def export_and_push(settings: ExportSettings) -> bool:
         pages_repo_path=settings.pages_repo_path,
         output_filename=settings.output_filename,
     )
+    if not settings.deploy_key_path:
+        LOGGER.info("push disabled; JSON exported locally")
+        return True
+
     return commit_and_push(
         repo_path=settings.pages_repo_path,
         target_branch=settings.target_branch,
@@ -127,7 +131,7 @@ def _git_env(deploy_key_path: str = "") -> dict[str, str]:
 
 def _run_git(repo_path: Path, args: list[str], env: dict[str, str]) -> None:
     subprocess.run(
-        ["git", *args],
+        ["git", "-c", f"safe.directory={repo_path}", *args],
         cwd=repo_path,
         env=env,
         check=True,
@@ -139,7 +143,7 @@ def _run_git(repo_path: Path, args: list[str], env: dict[str, str]) -> None:
 
 def _has_staged_changes(repo_path: Path, env: dict[str, str]) -> bool:
     result = subprocess.run(
-        ["git", "diff", "--cached", "--quiet"],
+        ["git", "-c", f"safe.directory={repo_path}", "diff", "--cached", "--quiet"],
         cwd=repo_path,
         env=env,
         stdout=subprocess.PIPE,
@@ -151,7 +155,7 @@ def _has_staged_changes(repo_path: Path, env: dict[str, str]) -> bool:
 
 def _origin_uses_ssh(repo_path: Path, env: dict[str, str]) -> bool:
     result = subprocess.run(
-        ["git", "remote", "get-url", "origin"],
+        ["git", "-c", f"safe.directory={repo_path}", "remote", "get-url", "origin"],
         cwd=repo_path,
         env=env,
         stdout=subprocess.PIPE,

@@ -31,9 +31,11 @@ class Match:
 def load_matches(path: str | Path) -> list[dict]:
     with Path(path).open("r", encoding="utf-8") as file:
         data = json.load(file)
-    if not isinstance(data, list):
-        raise ValueError("matches.json must contain a JSON array")
-    return data
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict) and isinstance(data.get("matches"), list):
+        return data["matches"]
+    raise ValueError("matches.json must contain a JSON array or a matches array")
 
 
 def selected_central_date(day: str, now_utc: datetime | None = None) -> date:

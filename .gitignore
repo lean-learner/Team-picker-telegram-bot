@@ -7,6 +7,5 @@ __pycache__/
 credentials.json
 data/
 pages/
-deploy_key
-deploy_key.pub
+*deploy_key*
 predictions.json

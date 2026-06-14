@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from app.db import PredictionsDatabase, TelegramIdentity
-from app.export import commit_and_push, export_predictions_json
+from app.export import ExportSettings, commit_and_push, export_and_push, export_predictions_json
 from app.matches import parse_match
 
 
@@ -76,6 +76,52 @@ class ExportTests(unittest.TestCase):
                 "commit",
             ],
         )
+
+    def test_export_with_push_disabled_writes_json_without_git_calls(self):
+        with TemporaryDirectory() as directory:
+            db_path = f"{directory}/predictions.db"
+            pages_repo = f"{directory}/pages"
+            database = PredictionsDatabase(db_path)
+            match = parse_match(
+                {
+                    "id": "m1",
+                    "n": 1,
+                    "stage": "Group",
+                    "group": "A",
+                    "date": "2026-06-13T00:00:00Z",
+                    "status": "scheduled",
+                    "home": {"code": "USA"},
+                    "away": {"code": "PAR"},
+                }
+            )
+            database.upsert_prediction(
+                TelegramIdentity(telegram_user_id=123, username="user", display_name="User"),
+                match,
+                "draw",
+            )
+
+            with (
+                patch("app.export._run_git") as run_git,
+                patch("app.export._has_staged_changes") as has_staged_changes,
+                patch("app.export._origin_uses_ssh") as origin_uses_ssh,
+            ):
+                ok = export_and_push(
+                    ExportSettings(
+                        db_path=db_path,
+                        pages_repo_path=pages_repo,
+                        target_branch="main",
+                        deploy_key_path="",
+                    )
+                )
+
+            output_path = Path(pages_repo) / "predictions.json"
+            exported = json.loads(output_path.read_text(encoding="utf-8"))
+
+        self.assertTrue(ok)
+        self.assertEqual(exported[0]["prediction"], "draw")
+        run_git.assert_not_called()
+        has_staged_changes.assert_not_called()
+        origin_uses_ssh.assert_not_called()
 
 
 if __name__ == "__main__":

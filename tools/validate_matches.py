@@ -33,8 +33,10 @@ def validate_matches(path: Path) -> list[str]:
     except json.JSONDecodeError as error:
         return [f"{path}: invalid JSON: {error}"]
 
-    if not isinstance(data, list):
-        return [f"{path}: expected a JSON array"]
+    if isinstance(data, dict) and isinstance(data.get("matches"), list):
+        data = data["matches"]
+    elif not isinstance(data, list):
+        return [f"{path}: expected a JSON array or an object with matches[]"]
 
     errors: list[str] = []
     seen_ids: set[str] = set()

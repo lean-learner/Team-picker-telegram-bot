@@ -6,6 +6,32 @@ from tools.validate_matches import validate_matches
 
 
 class ValidateMatchesTests(unittest.TestCase):
+    def test_matches_wrapper_is_accepted(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "matches.json"
+            path.write_text(
+                """
+                {
+                  "matches": [
+                    {
+                      "id": "m1",
+                      "n": 1,
+                      "stage": "Group",
+                      "date": "2026-06-13T00:00:00Z",
+                      "status": "scheduled",
+                      "home": {"code": "USA"},
+                      "away": {"code": "PAR"}
+                    }
+                  ]
+                }
+                """,
+                encoding="utf-8",
+            )
+
+            errors = validate_matches(path)
+
+        self.assertEqual(errors, [])
+
     def test_duplicate_ids_are_rejected(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "matches.json"

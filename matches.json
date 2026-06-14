@@ -4,7 +4,7 @@
     "n": 1,
     "stage": "Group stage",
     "group": "A",
-    "date": "2026-06-13T00:00:00Z",
+    "date": "2026-06-13T23:00:00Z",
     "status": "scheduled",
     "home": { "code": "USA" },
     "away": { "code": "PAR" }

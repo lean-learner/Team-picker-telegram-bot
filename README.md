@@ -8,7 +8,7 @@ Private Telegram bot for collecting World Cup win/draw/away predictions, storing
 2. Set `TELEGRAM_BOT_TOKEN` from BotFather.
 3. Set `PAGES_REPO_PATH` to a local clone of the Pages repo. For this project, that is currently `../WorldCup26`.
 4. Set `PAGES_TARGET_BRANCH`.
-5. If using a deploy key, set `PAGES_DEPLOY_KEY_HOST_PATH` to the key on the host, set `PAGES_DEPLOY_KEY_PATH=/run/secrets/pages_deploy_key`, and make sure the Pages repo origin is an SSH URL such as `git@github.com:owner/repo.git`.
+5. If using a deploy key, set `PAGES_DEPLOY_KEY_HOST_PATH` to the key on the host, set `PAGES_DEPLOY_KEY_PATH=/run/secrets/wc_deploy_key`, and make sure the Pages repo origin is an SSH URL such as `git@github.com:owner/repo.git`.
 
 The SQLite database is written to `DATABASE_PATH`, which defaults to `./data/predictions.db` locally and `/app/data/predictions.db` in Docker.
 
@@ -26,5 +26,5 @@ Do not run more than one container with the same bot token. Telegram long pollin
 
 ```bash
 python3 -m unittest discover -s tests
-python3 tools/validate_matches.py matches.json
+python3 tools/validate_matches.py wcdata/matches.json
 ```
